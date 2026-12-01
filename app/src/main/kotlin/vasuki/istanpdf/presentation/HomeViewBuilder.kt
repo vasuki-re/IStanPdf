@@ -49,8 +49,8 @@ class HomeViewBuilder(
 
         ViewCompat.setOnApplyWindowInsetsListener(mainContainer) { v, windowInsets ->
             val insets: Insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(0, insets.top, 0, 0)
-            WindowInsetsCompat.CONSUMED
+            v.setPadding(insets.left, insets.top, insets.right, 0)
+            windowInsets
         }
 
         val scrollView = ScrollView(activity)
@@ -62,7 +62,7 @@ class HomeViewBuilder(
 
         val root = LinearLayout(activity)
         root.orientation = LinearLayout.VERTICAL
-        root.setPadding(dp(12), dp(24), dp(12), dp(16))
+        root.setPadding(dp(12), dp(24), dp(12), dp(8))
 
         scrollView.addView(root, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -94,10 +94,12 @@ class HomeViewBuilder(
         heroRow.addView(settingsButton, settingsLp)
 
         val subtitle = text(activity.getString(R.string.home_subtitle), 16, R.color.istan_text_muted, false)
-        subtitle.setPadding(dp(4), dp(4), dp(4), dp(36))
+        subtitle.setPadding(dp(4), dp(4), dp(4), dp(24))
         root.addView(subtitle)
 
-        val campaign = buildCampaignCard(actions::onSupportDeveloper)
+        val campaign = buildCampaignCard(actions::onSupportDeveloper) {
+            subtitle.setPadding(dp(4), dp(4), dp(4), dp(24))
+        }
         if (campaign != null) {
             subtitle.setPadding(dp(4), dp(4), dp(4), dp(16))
             root.addView(campaign)
@@ -117,6 +119,8 @@ class HomeViewBuilder(
         }
         root.addView(compressCard)
 
+        root.addView(flexSpacer(0.2f))
+
         root.addView(createSectionHeader(activity.getString(R.string.home_section_conversions)))
         val convRow1 = LinearLayout(activity)
         convRow1.orientation = LinearLayout.HORIZONTAL
@@ -130,6 +134,8 @@ class HomeViewBuilder(
         convRow2.addView(dashboardCard(activity.getString(R.string.home_tool_md_to_pdf), R.drawable.md2pdf_24px, actions::onMdToPdf))
         root.addView(convRow2)
 
+        root.addView(flexSpacer(0.2f))
+
         root.addView(createSectionHeader(activity.getString(R.string.home_section_docx_tools)))
         val docxRow1 = LinearLayout(activity)
         docxRow1.orientation = LinearLayout.HORIZONTAL
@@ -137,19 +143,30 @@ class HomeViewBuilder(
         docxRow1.addView(dashboardCard(activity.getString(R.string.home_tool_reorder_pages), R.drawable.reorder_docx_24px, actions::onDocxReorderPages))
         root.addView(docxRow1)
 
+        root.addView(flexSpacer(0.3f))
+
         root.addView(kofiCard(activity.getString(R.string.home_support_card), R.drawable.ic_kofi, actions::onSupportDeveloper))
 
-        val topSpacer = View(activity)
-        root.addView(topSpacer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1.0f))
+        root.addView(flexSpacer(0.3f))
+
+        val statusFooter = FrameLayout(activity)
+        statusFooter.setPadding(dp(16), dp(8), dp(16), dp(16))
+        ViewCompat.setOnApplyWindowInsetsListener(statusFooter) { v, windowInsets ->
+            val bars = windowInsets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            v.setPadding(dp(16), dp(8), dp(16), dp(16) + bars.bottom)
+            windowInsets
+        }
 
         val statusCard = LinearLayout(activity)
         statusCard.orientation = LinearLayout.HORIZONTAL
         statusCard.gravity = Gravity.CENTER
         statusCard.isBaselineAligned = false
-        statusCard.setPadding(dp(12), dp(6), dp(12), dp(6))
+        statusCard.accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        statusCard.setPadding(dp(14), dp(6), dp(14), dp(6))
         statusCard.background = ShadcnDrawables.badge(activity, ShadcnDrawables.PILL_RADIUS)
 
         statusIndicator = ImageView(activity)
+        statusIndicator!!.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         val dot = GradientDrawable()
         dot.shape = GradientDrawable.OVAL
         dot.setColor(color(R.color.istan_olive))
@@ -164,13 +181,15 @@ class HomeViewBuilder(
             ViewGroup.LayoutParams.WRAP_CONTENT
         ))
 
-        val scParams = LinearLayout.LayoutParams(
+        statusFooter.addView(statusCard, FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.CENTER
+        ))
+        mainContainer.addView(statusFooter, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
-        )
-        scParams.setMargins(0, dp(12), 0, dp(20))
-        scParams.gravity = Gravity.CENTER_HORIZONTAL
-        root.addView(statusCard, scParams)
+        ))
 
         return mainContainer
     }
@@ -178,12 +197,12 @@ class HomeViewBuilder(
     private fun dashboardCard(title: String, iconResId: Int, action: () -> Unit): View {
         val card = MaterialCardView(activity)
         ShadcnDrawables.applyCard(card, ShadcnDrawables.CARD_RADIUS)
-        card.minimumHeight = dp(64)
+        card.minimumHeight = dp(72)
 
         val row = LinearLayout(activity)
         row.gravity = Gravity.CENTER_VERTICAL
         row.isBaselineAligned = false
-        row.setPadding(dp(14), dp(10), dp(14), dp(10))
+        row.setPadding(dp(14), dp(12), dp(14), dp(12))
         row.orientation = LinearLayout.HORIZONTAL
 
         val rowLp = FrameLayout.LayoutParams(
@@ -197,8 +216,9 @@ class HomeViewBuilder(
             val icon = ImageView(activity)
             icon.setImageResource(iconResId)
             icon.setColorFilter(color(R.color.istan_olive_dark))
+            icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             val iconParams = LinearLayout.LayoutParams(dp(26), dp(26))
-            iconParams.setMargins(0, 0, dp(6), 0)
+            iconParams.setMargins(0, 0, dp(8), 0)
             row.addView(icon, iconParams)
         }
 
@@ -211,7 +231,7 @@ class HomeViewBuilder(
         card.setOnClickListener { action() }
 
         val params = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1.0f)
-        params.setMargins(dp(4), dp(3), dp(4), dp(3))
+        params.setMargins(dp(4), dp(4), dp(4), dp(4))
         card.layoutParams = params
         return card
     }
@@ -219,16 +239,23 @@ class HomeViewBuilder(
     private fun kofiCard(title: String, iconResId: Int, action: () -> Unit): View {
         val card = MaterialCardView(activity)
         ShadcnDrawables.applyCard(card, ShadcnDrawables.CARD_RADIUS)
+        card.minimumHeight = dp(64)
 
         val row = LinearLayout(activity)
         row.gravity = Gravity.CENTER_VERTICAL
         row.isBaselineAligned = false
-        row.setPadding(dp(14), dp(18), dp(14), dp(18))
+        row.setPadding(dp(14), dp(16), dp(14), dp(16))
         row.orientation = LinearLayout.HORIZONTAL
-        card.addView(row)
+        val rowLp = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.CENTER_VERTICAL
+        )
+        card.addView(row, rowLp)
 
         if (iconResId != 0) {
             val icon = FrameLayout(activity)
+            icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
             addKofiIconLayer(icon, R.drawable.ic_kofi_background, R.color.istan_surface)
             addKofiIconLayer(icon, R.drawable.ic_kofi_body, R.color.istan_olive_dark)
             addKofiIconLayer(icon, R.drawable.ic_kofi_cutout, R.color.istan_surface)
@@ -250,7 +277,7 @@ class HomeViewBuilder(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.WRAP_CONTENT
         )
-        params.setMargins(dp(4), dp(20), dp(4), dp(12))
+        params.setMargins(dp(4), dp(20), dp(4), dp(8))
         card.layoutParams = params
         return card
     }
@@ -265,7 +292,7 @@ class HomeViewBuilder(
             ViewGroup.LayoutParams.MATCH_PARENT
         ))
     }
-    private fun buildCampaignCard(onAction: () -> Unit): View? {
+    private fun buildCampaignCard(onAction: () -> Unit, onDismissed: () -> Unit): View? {
         val prefs = activity.getSharedPreferences("app_prefs", Activity.MODE_PRIVATE)
         if (prefs.getBoolean("playstore_campaign_dismissed", false)) return null
 
@@ -280,7 +307,7 @@ class HomeViewBuilder(
 
         val container = LinearLayout(activity)
         container.orientation = LinearLayout.VERTICAL
-        container.setPadding(dp(14), dp(12), dp(12), dp(12))
+        container.setPadding(dp(14), dp(6), dp(4), dp(12))
         card.addView(container)
 
         val headerRow = LinearLayout(activity)
@@ -289,6 +316,7 @@ class HomeViewBuilder(
         headerRow.isBaselineAligned = false
 
         val icon = FrameLayout(activity)
+        icon.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
         addKofiIconLayer(icon, R.drawable.ic_kofi_background, R.color.istan_surface)
         addKofiIconLayer(icon, R.drawable.ic_kofi_body, R.color.istan_olive_dark)
         addKofiIconLayer(icon, R.drawable.ic_kofi_cutout, R.color.istan_surface)
@@ -304,7 +332,12 @@ class HomeViewBuilder(
         val closeBtn = ImageView(activity)
         closeBtn.setImageResource(R.drawable.close_24px)
         closeBtn.setColorFilter(color(R.color.istan_text_muted))
-        closeBtn.setPadding(dp(6), dp(6), dp(6), dp(6))
+        closeBtn.contentDescription = activity.getString(R.string.action_close)
+        closeBtn.setPadding(dp(12), dp(12), dp(12), dp(12))
+        val ripple = android.util.TypedValue()
+        if (activity.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, ripple, true)) {
+            closeBtn.setBackgroundResource(ripple.resourceId)
+        }
         closeBtn.setOnClickListener {
             val count = dismissCount + 1
             val editor = prefs.edit().putInt("campaign_dismiss_count", count)
@@ -315,6 +348,7 @@ class HomeViewBuilder(
             }
             editor.apply()
             card.visibility = View.GONE
+            onDismissed()
 
             val root = activity.findViewById<View>(android.R.id.content) ?: card.rootView
             val snackbar = Snackbar.make(root, activity.getString(R.string.home_campaign_dismissed), Snackbar.LENGTH_LONG)
@@ -334,7 +368,7 @@ class HomeViewBuilder(
             if (lp != null) snackbar.view.layoutParams = lp
             snackbar.show()
         }
-        headerRow.addView(closeBtn, LinearLayout.LayoutParams(dp(32), dp(32)))
+        headerRow.addView(closeBtn, LinearLayout.LayoutParams(dp(48), dp(48)))
 
         container.addView(headerRow)
 
@@ -345,10 +379,10 @@ class HomeViewBuilder(
         btnGd.setColor(color(R.color.istan_olive))
         btnGd.cornerRadius = dp(ShadcnDrawables.BUTTON_RADIUS).toFloat()
         actionBtn.background = btnGd
-        actionBtn.minimumHeight = dp(36)
-        actionBtn.setPadding(dp(14), dp(6), dp(14), dp(6))
+        actionBtn.minimumHeight = dp(48)
+        actionBtn.setPadding(dp(16), dp(10), dp(16), dp(10))
         val actionLp = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        actionLp.topMargin = dp(10)
+        actionLp.topMargin = dp(4)
         actionBtn.layoutParams = actionLp
         actionBtn.setOnClickListener { onAction() }
         container.addView(actionBtn)
@@ -360,11 +394,15 @@ class HomeViewBuilder(
         return card
     }
 
+    private fun flexSpacer(weight: Float): View = View(activity).apply {
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, weight)
+    }
+
     private fun createSectionHeader(title: String): TextView {
         val header = text(title, 12, R.color.istan_text_muted, true)
         header.isAllCaps = true
         header.letterSpacing = 0.1f
-        header.setPadding(dp(4), dp(20), dp(4), dp(6))
+        header.setPadding(dp(4), dp(24), dp(4), dp(8))
         return header
     }
 
