@@ -104,7 +104,6 @@
     <string name="sheet_office_xlsx_action">Converter XLSX para PDF</string>
     <string name="dialog_add_images">Adicionar imagens</string>
     <string name="dialog_support_developer">Apoie o desenvolvedor</string>
-    <string name="dialog_open_upi">Abrir app UPI</string>
     <string name="dialog_select_camera">Selecionar app de câmera</string>
     <string name="dialog_about">Sobre</string>
     <string name="dialog_canary_title">Entrar no Telegram</string>
@@ -137,11 +136,12 @@
 
     <string name="donation_kofi">Ko-fi (Global)</string>
     <string name="donation_upi">UPI (Índia)</string>
+    <string name="upi_qr_title">Apoiar via UPI</string>
+    <string name="upi_qr_subtitle">Escaneie com qualquer app UPI ou copie o ID UPI</string>
+    <string name="upi_copy_id">Copiar ID UPI</string>
+    <string name="upi_copied_short">Copiado</string>
+    <string name="upi_qr_content_desc">Código QR UPI para %1$s</string>
     <string name="upi_copied">ID UPI copiado: %1$s</string>
-    <string name="upi_not_found_copied">Nenhum app UPI encontrado. ID UPI copiado.</string>
-    <string name="upi_not_found">Nenhum app UPI encontrado.</string>
-    <string name="upi_could_not_open">Não foi possível abrir %1$s</string>
-
     <string name="editor_title_merge">Unir PDF</string>
     <string name="editor_title_modify">Modificar PDF</string>
     <string name="editor_title_images">Imagem para PDF</string>

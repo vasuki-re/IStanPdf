@@ -81,7 +81,7 @@ If you find the application useful, consider supporting its development.
   <span>&nbsp;&middot;&nbsp;</span>
   <a href="https://github.com/vasuki-re/IStanPdf/pulls">Contributions</a>
   <span>&nbsp;&middot;&nbsp;</span>
-  <span>UPI: <code>ramakanthacharya@axl</code></span>
+  <span>UPI: <code>ramakanthacharya@slc</code></span>
 </div>
 
 ## Acknowledgements

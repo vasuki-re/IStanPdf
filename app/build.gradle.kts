@@ -54,4 +54,5 @@ dependencies {
     implementation(libs.androidx.viewpager2)
     implementation(libs.xz)
     implementation(libs.commons.compress)
+    implementation(libs.zxing.core)
 }

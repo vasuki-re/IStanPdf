@@ -4,7 +4,6 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.res.ColorStateList
 import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Color
@@ -52,6 +51,7 @@ import vasuki.istanpdf.presentation.EditorViewModel
 import vasuki.istanpdf.presentation.ExportCompressMode
 import vasuki.istanpdf.presentation.HomeViewBuilder
 import vasuki.istanpdf.presentation.ShadcnDrawables
+import vasuki.istanpdf.presentation.UpiQrSheet
 import vasuki.istanpdf.util.BitmapUtils
 import vasuki.istanpdf.util.ContentFiles
 import vasuki.istanpdf.libreoffice.LibreOfficeDownloader
@@ -2930,58 +2930,9 @@ class MainActivity : AppCompatActivity() {
                     onComplete?.run()
                 }, tintIcon = false, customIcon = kofiIcon, iconWidthDp = 30, iconHeightDp = 24),
                 BottomSheetItem(getString(R.string.donation_upi), R.drawable.upi_pay_24px, Runnable {
-                    handleUpiDonation(onComplete)
+                    UpiQrSheet(this, onComplete).show()
                 })
             )
-        )
-    }
-
-    private fun handleUpiDonation(onComplete: Runnable?) {
-        val upiId = "ramakanthacharya@axl"
-        val clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-        clipboard.setPrimaryClip(ClipData.newPlainText("UPI ID", upiId))
-        if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.S_V2) {
-            Toast.makeText(this, getString(R.string.upi_copied, upiId), Toast.LENGTH_SHORT).show()
-        }
-        onComplete?.run()
-
-        val probe = Intent(Intent.ACTION_VIEW, Uri.parse("upi://pay"))
-        val pm = packageManager
-        val apps = pm.queryIntentActivities(probe, PackageManager.MATCH_DEFAULT_ONLY)
-            .distinctBy { it.activityInfo.packageName }
-            .filter { it.activityInfo.packageName != packageName }
-            .mapNotNull { info ->
-                val pkg = info.activityInfo.packageName
-                val launchIntent = pm.getLaunchIntentForPackage(pkg) ?: return@mapNotNull null
-                Triple(info.loadLabel(pm).toString(), launchIntent, info.loadIcon(pm))
-            }
-            .sortedWith(java.text.Collator.getInstance().let { collator -> compareBy { collator.getCollationKey(it.first) } })
-
-        if (apps.isEmpty()) {
-            val message =
-                if (android.os.Build.VERSION.SDK_INT <= android.os.Build.VERSION_CODES.S_V2) {
-                    getString(R.string.upi_not_found_copied)
-                } else {
-                    getString(R.string.upi_not_found)
-                }
-            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        showBottomSheetMenu(
-            getString(R.string.dialog_open_upi),
-            apps.map { (label, launchIntent, icon) ->
-                val iconView = ImageView(this)
-                iconView.setImageDrawable(icon)
-                iconView.scaleType = ImageView.ScaleType.FIT_CENTER
-                BottomSheetItem(label, 0, Runnable {
-                    try {
-                        startActivity(launchIntent)
-                    } catch (e: Exception) {
-                        Toast.makeText(this@MainActivity, getString(R.string.upi_could_not_open, label), Toast.LENGTH_SHORT).show()
-                    }
-                }, tintIcon = false, customIcon = iconView)
-            }
         )
     }
 

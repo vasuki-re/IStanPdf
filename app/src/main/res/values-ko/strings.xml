@@ -106,7 +106,6 @@
     <string name="sheet_office_xlsx_action">XLSX를 PDF로 변환</string>
     <string name="dialog_add_images">이미지 추가</string>
     <string name="dialog_support_developer">개발자 후원</string>
-    <string name="dialog_open_upi">UPI 앱 열기</string>
     <string name="dialog_select_camera">카메라 앱 선택</string>
     <string name="dialog_about">정보</string>
     <string name="dialog_canary_title">텔레그램 참여</string>
@@ -139,11 +138,12 @@
 
     <string name="donation_kofi">Ko-fi (전 세계)</string>
     <string name="donation_upi">UPI (인도)</string>
+    <string name="upi_qr_title">UPI로 후원하기</string>
+    <string name="upi_qr_subtitle">UPI 앱으로 QR 코드를 스캔하거나 UPI ID를 복사하세요</string>
+    <string name="upi_copy_id">UPI ID 복사</string>
+    <string name="upi_copied_short">복사됨</string>
+    <string name="upi_qr_content_desc">%1$s용 UPI QR 코드</string>
     <string name="upi_copied">UPI ID 복사됨: %1$s</string>
-    <string name="upi_not_found_copied">UPI 앱을 찾지 못해 UPI ID를 복사했습니다.</string>
-    <string name="upi_not_found">UPI 앱을 찾을 수 없습니다.</string>
-    <string name="upi_could_not_open">%1$s을(를) 열 수 없습니다</string>
-
     <string name="editor_title_merge">PDF 병합</string>
     <string name="editor_title_modify">PDF 수정</string>
     <string name="editor_title_images">이미지를 PDF로</string>

@@ -11,7 +11,7 @@ viewpager2 = "1.1.0"
 itext7-html2pdf = "5.0.5"
 xz = "1.10"
 commons-compress = "1.27.1"
-
+zxingCore = "3.5.3"
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
@@ -34,3 +34,4 @@ commonmark-ins = { group = "org.commonmark", name = "commonmark-ext-ins", versio
 androidx-viewpager2 = { group = "androidx.viewpager2", name = "viewpager2", version.ref = "viewpager2" }
 xz = { group = "org.tukaani", name = "xz", version.ref = "xz" }
 commons-compress = { group = "org.apache.commons", name = "commons-compress", version.ref = "commons-compress" }
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxingCore" }
